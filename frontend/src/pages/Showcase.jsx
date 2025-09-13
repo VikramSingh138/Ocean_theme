@@ -58,7 +58,7 @@ const Showcase = () => {
     { name: 'Deep', role: 'AI/ML Engineer' },
     { name: 'Bodhini', role: 'Computer Vision' },
     { name: 'Swapna', role: 'Data Scientist' },
-    { name: 'Aishwarya', role: 'Backend Developer' },
+    { name: 'Harsh', role: 'Backend Developer' },
     { name: 'Vikram', role: 'Frontend Developer' },
     { name: 'Harshini', role: 'Research Lead' }
   ]
