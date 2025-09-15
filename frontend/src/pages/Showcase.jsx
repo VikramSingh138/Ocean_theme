@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { 
+  Linkedin,
   ArrowRight, 
   Download, 
   Zap, 
@@ -15,6 +16,25 @@ import {
 } from 'lucide-react'
 import axios from 'axios'
 
+function TeamMemberCard({ member }) {
+  const [imgError, setImgError] = React.useState(false);
+
+  return (
+    <div className="w-24 h-24 rounded-full overflow-hidden flex items-center justify-center mb-6 shadow-lg bg-gradient-to-br from-ocean-400 to-ocean-600">
+      {member.image && !imgError ? (
+        <img
+          src={member.image}
+          alt={member.name}
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover"
+        />
+      ) : (
+        <Users className="h-12 w-12 text-white" />
+      )} 
+    </div>
+  );
+}
+
 const Showcase = () => {
   const [models, setModels] = useState([])
   const [downloads, setDownloads] = useState([])
@@ -26,25 +46,18 @@ const Showcase = () => {
           axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/models`),
           axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/downloads`)
         ])
-        // Normalize responses: backend should return arrays, but guard against
-        // unexpected shapes (object envelope, single object, etc.) to avoid
-        // runtime errors like "models.map is not a function".
         const normalizeArray = (payload) => {
           if (Array.isArray(payload)) return payload
           if (!payload) return []
-          // Common envelope shapes: { models: [...] } or { data: [...] }
           if (Array.isArray(payload.models)) return payload.models
           if (Array.isArray(payload.data)) return payload.data
           if (Array.isArray(payload.results)) return payload.results
-          // If payload is an object whose values are arrays, flatten them.
           const values = Object.values(payload).filter(Boolean)
           const arrays = values.filter(v => Array.isArray(v))
           if (arrays.length === 1) return arrays[0]
           if (arrays.length > 1) return arrays.flat()
-          // Fallback: not an array -> return empty
           return []
         }
-        
         setModels(normalizeArray(modelsRes.data))
         setDownloads(normalizeArray(downloadsRes.data))
       } catch (error) {
@@ -55,19 +68,49 @@ const Showcase = () => {
   }, [])
 
   const teamMembers = [
-    { name: 'Deep', role: 'AI/ML Engineer' },
-    { name: 'Bodhini', role: 'Computer Vision' },
-    { name: 'Swapna', role: 'Data Scientist' },
-    { name: 'Harsh', role: 'Backend Developer' },
-    { name: 'Vikram', role: 'Frontend Developer' },
-    { name: 'Harshini', role: 'Research Lead' }
+    { 
+      name: 'Deep', role: 'AI/ML Engineer',
+      image: 'https://res.cloudinary.com/dzgx1hfe6/image/upload/v1757840536/deep-sih_jkbnxk.jpg',
+      linkedin: 'https://www.linkedin.com/in/deep-profile',
+      github: 'https://github.com/deep-profile'
+    },
+    { 
+      name: 'Bodhini', role: 'Computer Vision',
+      image: 'https://res.cloudinary.com/dzgx1hfe6/image/upload/v1757840536/bodhini-sih_l9a57c.jpg',
+      linkedin: 'https://www.linkedin.com/in/bodhini-profile',
+      github: 'https://github.com/bodhini-profile'
+    },
+    { 
+      name: 'Swapna', role: 'Data Scientist',
+      image: 'https://res.cloudinary.com/dzgx1hfe6/image/upload/v1757842334/swapna-sih_y7scyf.jpg',
+      linkedin: 'https://www.linkedin.com/in/swapna-profile',
+      github: 'https://github.com/swapna-profile'
+    },
+    { 
+      name: 'Harsh', role: 'Backend Developer',
+      image: 'https://res.cloudinary.com/dzgx1hfe6/image/upload/v1757841049/harsh-sih_neek4o.jpg',
+      linkedin: 'https://www.linkedin.com/in/harsh-profile',
+      github: 'https://github.com/harsh-profile'
+    },
+    { 
+      name: 'Vikram', role: 'Frontend Developer',
+      image: 'https://res.cloudinary.com/dzgx1hfe6/image/upload/v1757840974/vikram-sih_wdf9jf.jpg',
+      linkedin: 'https://www.linkedin.com/in/vikram-profile',
+      github: 'https://github.com/vikram-profile'
+    },
+    { 
+      name: 'Harshini', role: 'Research Lead',
+      image: 'https://res.cloudinary.com/dzgx1hfe6/image/upload/v1757954052/harshini-sih_zrlqjh.jpg',
+      linkedin: 'https://www.linkedin.com/in/harshini-profile',
+      github: 'https://github.com/harshini-profile'
+    }
   ]
 
   const pipelineStages = [
-    { name: 'Image Capture', description: 'High-resolution microscopy imaging' },
-    { name: 'Preprocessing', description: 'Noise reduction and enhancement' },
-    { name: 'AI Detection', description: 'Species identification and counting' },
-    { name: 'Analysis', description: 'Statistical analysis and reporting' }
+    { name: 'Image Capture', description: 'Using advanced high-resolution microscopy techniques, raw marine samples are captured in fine detail.' },
+    { name: 'Preprocessing', description: 'Captured images are enhanced through noise reduction, contrast adjustment, and normalization.' },
+    { name: 'AI Detection', description: 'Our deep learning models identify and classify organisms in real-time with high accuracy.' },
+    { name: 'Analysis', description: 'The processed results are compiled into detailed reports for research and conservation.' }
   ]
 
   const impactMetrics = [
@@ -77,13 +120,14 @@ const Showcase = () => {
   ]
 
   return (
-    <div className="ocean-gradient min-h-screen">
+<div className="ocean-gradient h-screen overflow-y-scroll snap-y snap-mandatory scrollbar-hide">
       {/* Hero Section */}
-      <section className="pt-20 pb-16 px-4">
+      <section className="snap-start min-h-[calc(100vh-80px)] flex items-center justify-center px-4">
         <div className="max-w-7xl mx-auto text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
             transition={{ duration: 0.8 }}
             className="mb-8"
           >
@@ -105,7 +149,8 @@ const Showcase = () => {
 
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
             transition={{ duration: 1, delay: 0.3 }}
             className="relative"
           >
@@ -118,104 +163,145 @@ const Showcase = () => {
       </section>
 
       {/* Models Section */}
-      <section className="py-16 px-4 bg-white/5 backdrop-blur-sm">
+      <section className="snap-start min-h-[calc(100vh-80px)] flex items-center justify-center px-4">
         <div className="max-w-7xl mx-auto">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
             transition={{ duration: 0.6 }}
             className="text-4xl font-bold text-white text-center mb-12"
           >
             AI Models
           </motion.h2>
+
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {models.map((model, index) => (
+            {(models.length > 0 ? models : [
+              {
+                id: 1,
+                name: "ResNet-50",
+                description: "Deep residual network for image classification tasks.",
+                image: "https://res.cloudinary.com/dzgx1hfe6/image/upload/v1757842934/resnet-img_t1mwbo.png",
+                metrics: { accuracy: "92%", speed: "Fast" },
+              },
+              {
+                id: 2,
+                name: "YOLOv8",
+                description: "Real-time object detection model optimized for speed and accuracy.",
+                image: "https://res.cloudinary.com/dzgx1hfe6/image/upload/v1757842933/yolov8-img_ddsco0.png",
+                metrics: { accuracy: "89%", speed: "Very Fast" },
+              },
+              {
+                id: 3,
+                name: "BERT",
+                description: "Transformer-based NLP model for text understanding and embeddings.",
+                image: "https://res.cloudinary.com/dzgx1hfe6/image/upload/v1757842933/bert-img_capjea.jpg",
+                metrics: { accuracy: "91%", speed: "Moderate" },
+              },
+            ]).map((model, index) => (
               <motion.div
                 key={model.id}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="glass-effect rounded-xl p-6 hover:bg-white/20 transition-all duration-300"
+                className="glass-effect rounded-xl overflow-hidden hover:bg-white/10 transition-all duration-300"
               >
-                <h3 className="text-xl font-semibold text-white mb-3">{model.name}</h3>
-                <p className="text-ocean-100 mb-4">{model.description}</p>
-                <div className="space-y-2 mb-4">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-ocean-200">Accuracy:</span>
-                    <span className="text-white font-medium">{model.metrics.accuracy}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-ocean-200">Speed:</span>
-                    <span className="text-white font-medium">{model.metrics.speed}</span>
-                  </div>
+                <div className="w-full h-80 bg-gray-800">
+                  <img src={model.image} alt={model.name} className="w-full h-full object-cover" />
                 </div>
-                <button className="w-full bg-ocean-500 hover:bg-ocean-400 text-white py-2 px-4 rounded-lg transition-colors duration-300 flex items-center justify-center">
-                  <Download className="h-4 w-4 mr-2" />
-                  Download
-                </button>
+                <div className="p-6">
+                  <h3 className="text-xl font-semibold text-white mb-3">{model.name}</h3>
+                  <p className="text-ocean-100 mb-4">{model.description}</p>
+                  <div className="space-y-2 mb-4">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-ocean-200">Accuracy:</span>
+                      <span className="text-white font-medium">{model.metrics.accuracy}</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-ocean-200">Speed:</span>
+                      <span className="text-white font-medium">{model.metrics.speed}</span>
+                    </div>
+                  </div>
+                  <button className="w-full bg-ocean-500 hover:bg-ocean-400 text-white py-2 px-4 rounded-lg transition-colors duration-300 flex items-center justify-center">
+                    <Download className="h-4 w-4 mr-2" /> Download
+                  </button>
+                </div>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Pipeline Section */}
-      <section className="py-16 px-4">
-        <div className="max-w-7xl mx-auto">
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-4xl font-bold text-white text-center mb-12"
-          >
-            Processing Pipeline
-          </motion.h2>
-          <div className="grid md:grid-cols-4 gap-8">
-            {pipelineStages.map((stage, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.2 }}
-                className="text-center"
-              >
-                <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl font-bold text-white">{index + 1}</span>
-                </div>
-                <h3 className="text-lg font-semibold text-white mb-2">{stage.name}</h3>
-                <p className="text-ocean-100 text-sm">{stage.description}</p>
-                {index < pipelineStages.length - 1 && (
-                  <div className="hidden md:block absolute top-8 left-full w-8 h-0.5 bg-white/30 transform -translate-y-1/2"></div>
-                )}
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+{/* Pipeline Section */}
+<section className="snap-start min-h-[calc(100vh-80px)] flex items-center justify-center px-4 bg-gradient-to-b from-ocean-900 to-ocean-800">
+  <div className="max-w-6xl mx-auto w-full">
+    <motion.h2
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.6 }}
+      className="text-4xl font-bold text-white text-center mb-16"
+    >
+      Processing Pipeline
+    </motion.h2>
 
-      {/* Impact Metrics */}
-      <section className="py-16 px-4 bg-white/5 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto">
+    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-12">
+      {pipelineStages.map((stage, index) => (
+        <motion.div
+          key={index}
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, delay: index * 0.2 }}
+          className="text-center relative p-6 glass-effect rounded-xl"
+        >
+          <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+            <span className="text-2xl font-bold text-white">{index + 1}</span>
+          </div>
+          <h3 className="text-xl font-semibold text-white mb-4">{stage.name}</h3>
+          <p className="text-ocean-100 text-sm leading-relaxed">{stage.description}</p>
+
+          {index < pipelineStages.length - 1 && (
+            <motion.div
+              initial={{ width: 0, opacity: 0 }}
+              whileInView={{ width: "4rem", opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1, ease: "easeOut", delay: 0.3 }}
+              className="hidden lg:block absolute top-10 left-full h-0.5 bg-white/40 transform -translate-y-1/2"
+            />
+          )}
+        </motion.div>
+      ))}
+    </div>
+  </div>
+</section>
+
+      {/* Performance Metrics */}
+      <section className="snap-start min-h-[calc(100vh-80px)] flex items-center justify-center px-4 bg-white/5 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto w-full">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="text-4xl font-bold text-white text-center mb-12"
+            className="text-4xl font-bold text-white text-center mb-16"
           >
             Performance Metrics
           </motion.h2>
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {impactMetrics.map((metric, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, scale: 0.8 }}
                 whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="text-center glass-effect rounded-xl p-8"
+                className="text-center glass-effect rounded-xl p-10 flex flex-col items-center justify-center"
               >
-                <metric.icon className="h-12 w-12 text-white mx-auto mb-4" />
-                <div className="text-4xl font-bold text-white mb-2">{metric.value}</div>
-                <div className="text-ocean-200">{metric.label}</div>
+                <metric.icon className="h-14 w-14 text-white mb-6" />
+                <div className="text-5xl font-extrabold text-white mb-3">{metric.value}</div>
+                <div className="text-lg text-ocean-200">{metric.label}</div>
               </motion.div>
             ))}
           </div>
@@ -223,70 +309,49 @@ const Showcase = () => {
       </section>
 
       {/* Team Section */}
-      <section className="py-16 px-4">
-        <div className="max-w-7xl mx-auto">
+      <section className="snap-start min-h-[calc(100vh-80px)] flex items-center justify-center px-4">
+        <div className="max-w-7xl mx-auto w-full">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
             transition={{ duration: 0.6 }}
             className="text-4xl font-bold text-white text-center mb-12"
           >
             Our Team
           </motion.h2>
-          <div className="grid md:grid-cols-3 lg:grid-cols-6 gap-6">
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
             {teamMembers.map((member, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="text-center glass-effect rounded-xl p-6"
+                className="text-center glass-effect rounded-2xl p-10 flex flex-col items-center shadow-xl hover:scale-105 transition-transform duration-300"
               >
-                <div className="w-16 h-16 bg-gradient-to-br from-ocean-400 to-ocean-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Users className="h-8 w-8 text-white" />
+                <div className="w-32 h-32 rounded-full overflow-hidden flex items-center justify-center mb-6 shadow-lg bg-gradient-to-br from-ocean-400 to-ocean-600">
+                  <img
+                    src={member.image}
+                    alt={member.name}
+                    className="w-full h-full object-cover"
+                    onError={(e) => { e.currentTarget.style.display = "none" }}
+                  />
                 </div>
-                <h3 className="font-semibold text-white mb-1">{member.name}</h3>
-                <p className="text-ocean-200 text-sm">{member.role}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Downloads Section */}
-      <section className="py-16 px-4 bg-white/5 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto">
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-4xl font-bold text-white text-center mb-12"
-          >
-            Downloads
-          </motion.h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {downloads.map((file, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="glass-effect rounded-xl p-6 hover:bg-white/20 transition-all duration-300"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold text-white">{file.name}</h3>
-                  <ExternalLink className="h-5 w-5 text-ocean-200" />
-                </div>
-                <p className="text-ocean-100 text-sm mb-4">{file.description}</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-ocean-200 text-sm">{file.size}</span>
-                  <a
-                    href={`${import.meta.env.VITE_BACKEND_URL}/api/downloads/${file.filename}`}
-                    className="bg-ocean-500 hover:bg-ocean-400 text-white px-4 py-2 rounded-lg text-sm transition-colors duration-300 flex items-center"
-                  >
-                    <Download className="h-4 w-4 mr-2" />
-                    Download
-                  </a>
+                <h3 className="text-xl font-semibold text-white mb-2">{member.name}</h3>
+                <p className="text-ocean-200 text-sm mb-4">{member.role}</p>
+                <div className="flex space-x-4 mt-2">
+                  {member.linkedin && (
+                    <a href={member.linkedin} target="_blank" rel="noopener noreferrer" className="text-ocean-200 hover:text-ocean-400 transition-colors">
+                      <Linkedin className="h-6 w-6" />
+                    </a>
+                  )}
+                  {member.github && (
+                    <a href={member.github} target="_blank" rel="noopener noreferrer" className="text-ocean-200 hover:text-ocean-400 transition-colors">
+                      <Github className="h-6 w-6" />
+                    </a>
+                  )}
                 </div>
               </motion.div>
             ))}
@@ -294,18 +359,94 @@ const Showcase = () => {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-8 px-4 border-t border-white/10">
-        <div className="max-w-7xl mx-auto text-center">
-          <div className="flex items-center justify-center space-x-2 mb-4">
-            <Waves className="h-6 w-6 text-white" />
-            <span className="text-white font-semibold">Marine AI Microscopy</span>
+{/* Downloads Section */}
+<section className="snap-start py-16 px-4 bg-white/5 backdrop-blur-sm">
+  <div className="max-w-7xl mx-auto">
+    <motion.h2
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6 }}
+      viewport={{ once: true }}
+      className="text-4xl font-bold text-white text-center mb-12"
+    >
+      Downloads
+    </motion.h2>
+
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {(downloads.length > 0
+        ? downloads
+        : [
+            {
+              name: "Marine AI Report.pdf",
+              description: "Detailed research report on marine biodiversity analysis.",
+              size: "2.3 MB",
+              filename: "report.pdf",
+            },
+            {
+              name: "Plankton Dataset.zip",
+              description: "Curated dataset of plankton images for model training.",
+              size: "150 MB",
+              filename: "plankton-dataset.zip",
+            },
+            {
+              name: "Model Weights (YOLOv8).pt",
+              description: "Pre-trained YOLOv8 weights optimized for marine detection.",
+              size: "80 MB",
+              filename: "yolov8-marine.pt",
+            },
+          ]
+      ).map((file, index) => (
+        <motion.div
+          key={index}
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: index * 0.1 }}
+          viewport={{ once: true }}
+          className="glass-effect rounded-xl p-6 hover:bg-white/20 transition-all duration-300 flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-semibold text-white text-lg">{file.name}</h3>
+              <ExternalLink className="h-5 w-5 text-ocean-200" />
+            </div>
+            <p className="text-ocean-100 text-sm mb-4">{file.description}</p>
           </div>
-          <p className="text-ocean-200 text-sm">
-            Advancing marine biology research through intelligent microscopy systems
-          </p>
-        </div>
-      </footer>
+
+          <div className="flex items-center justify-between mt-auto">
+            <span className="text-ocean-200 text-sm">{file.size}</span>
+            <a
+              href={`${import.meta.env.VITE_BACKEND_URL}/api/downloads/${file.filename}`}
+              className="bg-ocean-500 hover:bg-ocean-400 text-white px-4 py-2 rounded-lg text-sm transition-colors duration-300 flex items-center"
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Download
+            </a>
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  </div>
+</section>
+
+{/* Footer */}
+<footer className="py-8 px-4 border-t border-white/10">
+  <motion.div
+    initial={{ opacity: 0, y: 20 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.6 }}
+    viewport={{ once: true }}
+    className="max-w-7xl mx-auto text-center"
+  >
+    <div className="flex items-center justify-center space-x-2 mb-4">
+      <Waves className="h-6 w-6 text-white" />
+      <span className="text-white font-semibold">Marine AI Microscopy</span>
+    </div>
+    <p className="text-ocean-200 text-sm">
+      Advancing marine biology research through intelligent microscopy systems
+    </p>
+  </motion.div>
+</footer>
+
     </div>
   )
 }
